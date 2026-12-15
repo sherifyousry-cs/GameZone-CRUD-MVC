@@ -1,0 +1,90 @@
+﻿@using GameZone.Setting
+@model IEnumerable<Game>
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<style>
+    .games-grid {
+        display: flex;
+        flex-wrap: wrap;
+        margin-left: -0.75rem;
+        margin-right: -0.75rem;
+    }
+
+    .game-col {
+        width: 100%;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        margin-bottom: 1.5rem;
+        box-sizing: border-box;
+    }
+
+    @@media (min-width: 768px) {
+        .game-col {
+            width: 50%;
+        }
+    }
+
+    @@media (min-width: 992px) {
+        .game-col {
+            width: 33.333333%;
+        }
+    }
+
+    .game-card {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+</style>
+
+@if (Model is null || !Model.Any())
+{
+    <div class="alert alert-warning mt-5" role="alert">
+        <h4 class="alert-heading">No games!</h4>
+        <p class="mb-0">No games were added yet.</p>
+    </div>
+}
+else
+{
+    <div class="games-grid mt-4">
+        @foreach (var game in Model)
+        {
+            <div class="game-col">
+                <a class="card game-card border-success text-decoration-none rounded-3 overflow-hidden"
+                   asp-controller="Games"
+                   asp-action="Details"
+                   asp-route-id="@game.Id">
+                    <div class="card-body bg-dark"
+                         style="background-image: url('@($"{FileSetting.ImageFolderPath}/{game.Cover}")');
+                        background-size: contain;
+                        background-repeat: no-repeat;
+                        background-position: center;
+                        height: 340px;">
+                        <div class="d-flex align-items-end h-100">
+                            @if (!string.IsNullOrWhiteSpace(game.Category?.Name))
+                            {
+                                <span class="badge bg-secondary rounded-0 fs-4">@game.Category.Name</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-semibold text-truncate me-2">@game.Name</span>
+                        <div class="text-nowrap">
+                            @foreach (var gameDevice in game.Devices ?? Enumerable.Empty<GameDevice>())
+                            {
+                                if (gameDevice.Device is not null)
+                                {
+                                    <i class="@gameDevice.Device.Icon me-2 fs-4"></i>
+                                }
+                            }
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

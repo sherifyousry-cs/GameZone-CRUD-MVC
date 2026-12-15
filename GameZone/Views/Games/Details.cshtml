@@ -1,0 +1,83 @@
+﻿@using GameZone.Setting
+@model Game
+
+@{
+    ViewData["Title"] = Model.Name;
+
+    var basePath = FileSetting.ImageFolderPath?.TrimEnd('/') ?? string.Empty;
+    if (!string.IsNullOrEmpty(basePath) && !basePath.StartsWith("/") && !basePath.StartsWith("~"))
+    {
+        basePath = "/" + basePath;
+    }
+
+    var imageUrl = Url.Content($"{basePath}/{Model.Cover}");
+}
+
+<style>
+    .details-card {
+        min-height: 460px;
+    }
+
+    .details-row {
+        display: flex;
+        flex-wrap: wrap;
+        min-height: 460px;
+    }
+
+    .details-info {
+        width: 100%;
+    }
+
+    .details-cover {
+        width: 100%;
+        height: 420px;
+    }
+
+    @@media (min-width: 768px) {
+        .details-row {
+            flex-wrap: nowrap;
+        }
+
+        .details-info {
+            width: 66.666667%;
+        }
+
+        .details-cover {
+            width: 33.333333%;
+            height: auto;
+        }
+    }
+</style>
+
+<div class="card details-card border-success rounded-4 mt-5 overflow-hidden">
+    <div class="card-body p-0">
+        <div class="details-row">
+            <div class="details-info px-5 py-4 d-flex flex-column justify-content-between">
+                <div>
+                    <h1 class="text-success fw-bolder">@Model.Name</h1>
+                    @if (!string.IsNullOrWhiteSpace(Model.Category?.Name))
+                    {
+                        <span class="badge bg-info fs-5 mb-4">@Model.Category.Name</span>
+                    }
+                    <p class="fs-5">@Model.Decarption</p>
+                </div>
+                <div class="mt-4">
+                    @foreach (var gameDevice in Model.Devices ?? Enumerable.Empty<GameDevice>())
+                    {
+                        if (gameDevice.Device is not null)
+                        {
+                            <i class="@gameDevice.Device.Icon me-2 fs-2"></i>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="details-cover overflow-hidden">
+                <img src="@imageUrl"
+                     alt="@Model.Name"
+                     class="w-100 h-100 d-block"
+                     style="object-fit: cover;" />
+            </div>
+        </div>
+    </div>
+</div>
